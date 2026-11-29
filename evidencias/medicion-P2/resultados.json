@@ -1,0 +1,133 @@
+{
+  "case": "P2",
+  "started_at_utc": "2026-11-17T03:40:15.597+00:00",
+  "apk_sha256": "1dc6c46fddf44dd2980f2fc56d7b003109445aaafbd55631755182c991748966",
+  "limit_ms": 2000,
+  "method": "Reloj monotónico desde antes del toque ADB hasta recibir el PNG completo en Windows. Coincidencia exacta de lectura y posición del panel en dos regiones verificadas por XML.",
+  "devices": {
+    "nodo": {
+      "serial": "emulator-5554",
+      "avd": "LuzNodo",
+      "product": "sdk_gphone64_x86_64",
+      "android": "16",
+      "sdk": "36",
+      "app_version": "0.2.1",
+      "installed_apk_sha256": "1dc6c46fddf44dd2980f2fc56d7b003109445aaafbd55631755182c991748966"
+    },
+    "panel": {
+      "serial": "emulator-5556",
+      "avd": "LuzPanel",
+      "product": "sdk_gphone64_x86_64",
+      "android": "16",
+      "sdk": "36",
+      "app_version": "0.2.1",
+      "installed_apk_sha256": "1dc6c46fddf44dd2980f2fc56d7b003109445aaafbd55631755182c991748966"
+    }
+  },
+  "references": {
+    "46": {
+      "texts": [
+        "46 %",
+        "Persiana · abierta (90°)"
+      ],
+      "regions_px": {
+        "reading": [
+          69,
+          499,
+          651,
+          591
+        ],
+        "position": [
+          69,
+          623,
+          651,
+          664
+        ]
+      },
+      "frame": "referencia-46-panel.png",
+      "stability_check_frame": "referencia-46-confirmacion-panel.png"
+    },
+    "50": {
+      "texts": [
+        "50 %",
+        "Persiana · cerrada (0°)"
+      ],
+      "regions_px": {
+        "reading": [
+          69,
+          499,
+          651,
+          591
+        ],
+        "position": [
+          69,
+          623,
+          651,
+          664
+        ]
+      },
+      "frame": "referencia-50-panel.png",
+      "stability_check_frame": "referencia-50-confirmacion-panel.png"
+    }
+  },
+  "transitions": [
+    {
+      "from_percent": 50,
+      "to_percent": 46,
+      "target_texts": [
+        "46 %",
+        "Persiana · abierta (90°)"
+      ],
+      "baseline_frame": "p2-50-a-46-antes-panel.png",
+      "frames": [
+        {
+          "capture_started_ms": 79.0,
+          "png_received_ms": 250.0,
+          "matching_regions": {
+            "reading": true,
+            "position": true
+          }
+        }
+      ],
+      "tap_completed_ms": 79.0,
+      "first_match_frame": "p2-50-a-46-primera-coincidencia-panel.png",
+      "observed_upper_bound_ms": 250.0,
+      "within_limit": true
+    },
+    {
+      "from_percent": 46,
+      "to_percent": 50,
+      "target_texts": [
+        "50 %",
+        "Persiana · cerrada (0°)"
+      ],
+      "baseline_frame": "p2-46-a-50-antes-panel.png",
+      "frames": [
+        {
+          "capture_started_ms": 94.0,
+          "png_received_ms": 281.0,
+          "matching_regions": {
+            "reading": true,
+            "position": true
+          }
+        }
+      ],
+      "tap_completed_ms": 94.0,
+      "first_match_frame": "p2-46-a-50-primera-coincidencia-panel.png",
+      "observed_upper_bound_ms": 281.0,
+      "within_limit": true
+    }
+  ],
+  "slider_coordinates_px": {
+    "46": [
+      339,
+      699
+    ],
+    "50": [
+      360,
+      699
+    ]
+  },
+  "status": "PASS",
+  "ended_at_utc": "2026-11-17T03:41:33.066+00:00"
+}

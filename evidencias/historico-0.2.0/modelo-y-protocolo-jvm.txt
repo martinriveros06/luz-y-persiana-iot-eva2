@@ -1,0 +1,9 @@
+PASS controller 0%, 100%, equality, threshold bounds
+PASS loss exits manual mode and opens or closes according to light
+PASS missing sample closes, blocks manual commands, recovers in auto
+PASS invalid below 0% sample closes, blocks manual commands, recovers in auto
+PASS invalid above 100% sample closes, blocks manual commands, recovers in auto
+PASS acknowledgement state reflects the actual command
+PASS same-code handshake and bidirectional encrypted protocol, including faults
+PASS different codes fail authentication at both endpoints
+MODEL_AND_PROTOCOL_PASSED=8; ANDROID_UI_NOT_RUN

@@ -1,0 +1,7 @@
+Luz y persiana 0.2.0 · APK de depuración
+SHA-256: 5c1ef39a4a47786f74354b95b8a246f81c80441e43c5f02e4465cb4732de3d6a
+> Task :app:assembleDebug
+> Task :app:lintDebug
+BUILD SUCCESSFUL in 1m 33s
+46 actionable tasks: 14 executed, 32 up-to-date
+0 errors, 14 warnings

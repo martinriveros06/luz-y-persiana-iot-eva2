@@ -1,0 +1,747 @@
+{
+  "started_at_utc": "2026-11-17T03:06:20.957+00:00",
+  "apk_sha256": "1dc6c46fddf44dd2980f2fc56d7b003109445aaafbd55631755182c991748966",
+  "devices": {
+    "nodo": {
+      "serial": "emulator-5554",
+      "avd": "LuzNodo",
+      "product": "sdk_gphone64_x86_64",
+      "android": "16",
+      "sdk": "36",
+      "app_version": "0.2.1"
+    },
+    "panel": {
+      "serial": "emulator-5556",
+      "avd": "LuzPanel",
+      "product": "sdk_gphone64_x86_64",
+      "android": "16",
+      "sdk": "36",
+      "app_version": "0.2.1"
+    }
+  },
+  "results": [
+    {
+      "case": "P1",
+      "started_at_utc": "2026-11-17T03:06:26.330+00:00",
+      "status": "PASS",
+      "ended_at_utc": "2026-11-17T03:07:05.377+00:00",
+      "observations": [
+        {
+          "observed_at_utc": "2026-11-17T03:07:05.024+00:00",
+          "assertion": "enlace activo",
+          "value": {
+            "devices": [
+              "emulator-5554",
+              "emulator-5556"
+            ],
+            "ui": "Conectado por Wi-Fi local"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:07:05.193+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P1-conectados-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:07:05.377+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P1-conectados-panel.png",
+            "device": "emulator-5556"
+          }
+        }
+      ]
+    },
+    {
+      "case": "P2",
+      "started_at_utc": "2026-11-17T03:07:05.378+00:00",
+      "status": "NO EJECUTADO",
+      "detail": "Posiciones observadas. El muestreo por ADB no permite confirmar el límite de dos segundos.",
+      "ended_at_utc": "2026-11-17T03:08:12.322+00:00",
+      "observations": [
+        {
+          "observed_at_utc": "2026-11-17T03:08:04.982+00:00",
+          "assertion": "recepción y posición automática",
+          "value": {
+            "light_percent": 46,
+            "open": true,
+            "observed_upper_bound_ms": 2657,
+            "adb_tap_returned_ms": 120,
+            "positive_probe_started_ms": 120,
+            "previous_negative_probe_started_ms": null,
+            "includes": "envío ADB de la acción y volcado de la interfaz del panel"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:08:05.617+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P2-luz-46-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:08:06.576+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P2-luz-46-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:08:11.600+00:00",
+          "assertion": "recepción y posición automática",
+          "value": {
+            "light_percent": 50,
+            "open": false,
+            "observed_upper_bound_ms": 2278,
+            "adb_tap_returned_ms": 91,
+            "positive_probe_started_ms": 91,
+            "previous_negative_probe_started_ms": null,
+            "includes": "envío ADB de la acción y volcado de la interfaz del panel"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:08:11.767+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P2-luz-50-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:08:11.933+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P2-luz-50-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:08:12.126+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P2-estado-incompleto-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:08:12.322+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P2-estado-incompleto-panel.png",
+            "device": "emulator-5556"
+          }
+        }
+      ]
+    },
+    {
+      "case": "P3",
+      "started_at_utc": "2026-11-17T03:08:12.322+00:00",
+      "status": "PASS",
+      "ended_at_utc": "2026-11-17T03:09:24.188+00:00",
+      "observations": [
+        {
+          "observed_at_utc": "2026-11-17T03:09:07.960+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5556",
+            "id": 2,
+            "updated_ms": 1794884945078,
+            "title": "Luz bajo el umbral",
+            "text": "Luz: 46 % · Umbral: 50 %"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:09:13.977+00:00",
+          "assertion": "sin nueva publicación en el intervalo sostenido",
+          "value": {
+            "updated_ms": 1794884945078,
+            "minimum_seconds": 3.2
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:09:22.760+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5556",
+            "id": 2,
+            "updated_ms": 1794884959861,
+            "title": "Luz bajo el umbral",
+            "text": "Luz: 46 % · Umbral: 50 %"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:09:23.018+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P3-alerta-rearmada-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:09:23.318+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P3-alerta-rearmada-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:09:24.100+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P3-aviso-panel.png",
+            "device": "emulator-5556"
+          }
+        }
+      ]
+    },
+    {
+      "case": "P4",
+      "started_at_utc": "2026-11-17T03:09:24.188+00:00",
+      "status": "PASS",
+      "ended_at_utc": "2026-11-17T03:11:37.282+00:00",
+      "observations": [
+        {
+          "observed_at_utc": "2026-11-17T03:10:19.403+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "abrir persiana",
+            "panel": [
+              "Persiana · abierta (90°)"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:19.476+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5554",
+            "id": 1,
+            "updated_ms": 1794885010510,
+            "title": "Comando aplicado",
+            "text": "abrir persiana"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:19.645+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P4-abrir-confirmado-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:19.807+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P4-abrir-confirmado-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:30.776+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "cerrar persiana",
+            "panel": [
+              "Persiana · cerrada (0°)"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:30.853+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5554",
+            "id": 1,
+            "updated_ms": 1794885021860,
+            "title": "Comando aplicado",
+            "text": "cerrar persiana"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:31.024+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P4-cerrar-confirmado-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:31.201+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P4-cerrar-confirmado-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:31.888+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P4-comando-nodo-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:10:47.869+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "umbral al 10 %",
+            "panel": [
+              "Umbral · 10 %"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:11:07.583+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "umbral al 90 %",
+            "panel": [
+              "Umbral · 90 %"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:11:25.012+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "umbral al 50 %",
+            "panel": [
+              "Umbral · 50 %"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:11:36.699+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "modo automático",
+            "panel": [
+              "Modo · automático",
+              "Persiana · cerrada (0°)"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:11:36.988+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P4-automatico-confirmado-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:11:37.282+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P4-automatico-confirmado-panel.png",
+            "device": "emulator-5556"
+          }
+        }
+      ]
+    },
+    {
+      "case": "P5",
+      "started_at_utc": "2026-11-17T03:11:37.282+00:00",
+      "status": "PASS",
+      "ended_at_utc": "2026-11-17T03:12:29.649+00:00",
+      "observations": [
+        {
+          "observed_at_utc": "2026-11-17T03:12:23.512+00:00",
+          "assertion": "enlace rechazado",
+          "value": {
+            "explicit_code_mismatch_observed": true,
+            "panel_telemetry": false,
+            "manual_controls": false
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:12:29.207+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P5-codigos-distintos-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:12:29.649+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P5-codigos-distintos-panel.png",
+            "device": "emulator-5556"
+          }
+        }
+      ]
+    },
+    {
+      "case": "P6",
+      "started_at_utc": "2026-11-17T03:12:29.650+00:00",
+      "status": "PASS",
+      "ended_at_utc": "2026-11-17T03:14:55.941+00:00",
+      "observations": [
+        {
+          "observed_at_utc": "2026-11-17T03:13:29.931+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "abrir persiana",
+            "panel": [
+              "Modo · manual",
+              "Persiana · abierta (90°)"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:13:30.335+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P6-luz-70-manual-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:13:30.542+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P6-luz-70-manual-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:13:39.436+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5554",
+            "id": 3,
+            "updated_ms": 1794885213600,
+            "title": "Enlace cerrado",
+            "text": "Sin enlace. La persiana vuelve a automático."
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:13:39.519+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5556",
+            "id": 3,
+            "updated_ms": 1794885210357,
+            "title": "Enlace cerrado",
+            "text": "Enlace perdido."
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:13:39.519+00:00",
+          "assertion": "retorno a automático tras cortar Wi-Fi",
+          "value": {
+            "light_percent": 70,
+            "open": false
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:13:39.740+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P6-luz-70-sin-enlace-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:13:39.936+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P6-luz-70-sin-enlace-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:14:40.997+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "abrir persiana",
+            "panel": [
+              "Modo · manual",
+              "Persiana · abierta (90°)"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:14:41.362+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P6-luz-46-manual-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:14:41.567+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P6-luz-46-manual-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:14:51.167+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5554",
+            "id": 3,
+            "updated_ms": 1794885286406,
+            "title": "Enlace cerrado",
+            "text": "Sin enlace. La persiana vuelve a automático."
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:14:51.244+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5556",
+            "id": 3,
+            "updated_ms": 1794885281333,
+            "title": "Enlace cerrado",
+            "text": "Enlace perdido."
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:14:51.244+00:00",
+          "assertion": "retorno a automático tras cortar Wi-Fi",
+          "value": {
+            "light_percent": 46,
+            "open": true
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:14:51.453+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P6-luz-46-sin-enlace-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:14:51.693+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P6-luz-46-sin-enlace-panel.png",
+            "device": "emulator-5556"
+          }
+        }
+      ]
+    },
+    {
+      "case": "P7",
+      "started_at_utc": "2026-11-17T03:14:55.941+00:00",
+      "status": "PASS",
+      "ended_at_utc": "2026-11-17T03:15:57.947+00:00",
+      "observations": [
+        {
+          "observed_at_utc": "2026-11-17T03:15:07.363+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P7-permiso-denegado-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:15:57.415+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "cerrar persiana",
+            "panel": [
+              "Modo · manual",
+              "Persiana · cerrada (0°)"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:15:57.496+00:00",
+          "assertion": "conectar, medir y controlar con el permiso denegado",
+          "value": true
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:15:57.719+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P7-control-sin-permiso-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:15:57.947+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "P7-control-sin-permiso-panel.png",
+            "device": "emulator-5556"
+          }
+        }
+      ]
+    },
+    {
+      "case": "S1",
+      "started_at_utc": "2026-11-17T03:15:57.947+00:00",
+      "status": "PASS",
+      "ended_at_utc": "2026-11-17T03:18:12.767+00:00",
+      "observations": [
+        {
+          "observed_at_utc": "2026-11-17T03:16:52.389+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "abrir persiana",
+            "panel": [
+              "Modo · manual",
+              "Persiana · abierta (90°)"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:11.079+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5556",
+            "id": 4,
+            "updated_ms": 1794885416640,
+            "title": "Sensor sin lectura válida",
+            "text": "La persiana está cerrada por seguridad."
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:11.079+00:00",
+          "assertion": "posición segura con enlace activo y mandos manuales deshabilitados",
+          "value": "Sensor ausente"
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:11.250+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-fallo-1-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:11.433+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-fallo-1-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:23.074+00:00",
+          "assertion": "recuperación automática tras lectura válida",
+          "value": "Sensor ausente"
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:23.295+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-recuperacion-1-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:23.477+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-recuperacion-1-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:34.201+00:00",
+          "assertion": "confirmación",
+          "value": {
+            "command": "abrir persiana",
+            "panel": [
+              "Modo · manual",
+              "Persiana · abierta (90°)"
+            ]
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:52.706+00:00",
+          "assertion": "notificación",
+          "value": {
+            "device": "emulator-5556",
+            "id": 4,
+            "updated_ms": 1794885458276,
+            "title": "Sensor sin lectura válida",
+            "text": "La persiana está cerrada por seguridad."
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:52.706+00:00",
+          "assertion": "posición segura con enlace activo y mandos manuales deshabilitados",
+          "value": "Lectura fuera de rango"
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:52.887+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-fallo-2-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:17:53.118+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-fallo-2-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:18:04.938+00:00",
+          "assertion": "recuperación automática tras lectura válida",
+          "value": "Lectura fuera de rango"
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:18:05.168+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-recuperacion-2-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:18:05.413+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-recuperacion-2-panel.png",
+            "device": "emulator-5556"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:18:12.366+00:00",
+          "assertion": "0 % como lectura válida",
+          "value": {
+            "automatic": true,
+            "open": true
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:18:12.587+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-cero-valido-nodo.png",
+            "device": "emulator-5554"
+          }
+        },
+        {
+          "observed_at_utc": "2026-11-17T03:18:12.767+00:00",
+          "assertion": "captura",
+          "value": {
+            "file": "S1-cero-valido-panel.png",
+            "device": "emulator-5556"
+          }
+        }
+      ]
+    }
+  ],
+  "ended_at_utc": "2026-11-17T03:18:12.922+00:00"
+}

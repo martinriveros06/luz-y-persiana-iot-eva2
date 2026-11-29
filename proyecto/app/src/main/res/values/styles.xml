@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luz y persiana</string>
+    <style name="Theme.MonitorIoT" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#74E4B6</item>
+        <item name="android:windowBackground">#101A21</item>
+        <item name="android:statusBarColor">#101A21</item>
+        <item name="android:navigationBarColor">#101A21</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
