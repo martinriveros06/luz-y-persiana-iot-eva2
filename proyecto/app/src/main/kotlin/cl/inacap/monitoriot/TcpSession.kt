@@ -24,7 +24,7 @@ internal sealed interface LinkEvent {
     data object Verifying : LinkEvent
     data object Connected : LinkEvent
     data class Received(val message: Message) : LinkEvent
-    data class Failed(val reason: String) : LinkEvent
+    data class Failed(val reason: String, val recoverable: Boolean = true) : LinkEvent
 }
 
 internal class TcpSession(
@@ -54,15 +54,15 @@ internal class TcpSession(
                 try {
                     wire.send(message)
                 } catch (_: IOException) {
-                    finish("Enlace perdido al enviar.")
+                    finish("Enlace perdido al enviar.", recoverable = true)
                 } catch (_: GeneralSecurityException) {
-                    finish("El enlace seguro se cerró.")
+                    finish("El enlace seguro se cerró.", recoverable = false)
                 } catch (_: SecurityException) {
-                    finish("Android restringió el acceso a la red.")
+                    finish("Android restringió el acceso a la red.", recoverable = false)
                 }
             }
         } catch (_: RejectedExecutionException) {
-            finish("El dispositivo dejó de recibir datos.")
+            finish("El dispositivo dejó de recibir datos.", recoverable = true)
         }
     }
 
@@ -96,15 +96,19 @@ internal class TcpSession(
             onEvent(LinkEvent.Connected)
             while (true) onEvent(LinkEvent.Received(wire.receive()))
         } catch (_: AEADBadTagException) {
-            finish(if (established) "El enlace recibió datos inválidos." else "Los códigos de vinculación no coinciden.")
+            finish(
+                if (established) "El enlace recibió datos inválidos." else "Los códigos de vinculación no coinciden.",
+                recoverable = false,
+            )
         } catch (_: GeneralSecurityException) {
-            finish("No se pudo inicializar el cifrado del enlace.")
+            finish("No se pudo inicializar el cifrado del enlace.", recoverable = false)
         } catch (_: SecurityException) {
-            finish("Android restringió el acceso a la red.")
+            finish("Android restringió el acceso a la red.", recoverable = false)
         } catch (_: IOException) {
             finish(
                 if (established) "Enlace perdido."
                 else "Conexión interrumpida. Revisa la red local, la dirección del nodo y el código.",
+                recoverable = true,
             )
         } finally {
             code.fill('\u0000')
@@ -153,7 +157,7 @@ internal class TcpSession(
         throw IOException("Sesión cerrada.")
     }
 
-    private fun finish(reason: String? = null) {
+    private fun finish(reason: String? = null, recoverable: Boolean = true) {
         val (server, connected) = synchronized(lock) {
             if (closed) return
             closed = true
@@ -166,7 +170,7 @@ internal class TcpSession(
         writer.shutdownNow()
         if (server != null) closeQuietly(server::close)
         if (connected != null) closeQuietly(connected::close)
-        if (reason != null) onEvent(LinkEvent.Failed(reason))
+        if (reason != null) onEvent(LinkEvent.Failed(reason, recoverable))
     }
 
     private fun closeQuietly(close: () -> Unit) {

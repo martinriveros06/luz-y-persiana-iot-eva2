@@ -40,6 +40,7 @@ import cl.inacap.monitoriot.datos.LocalDatabase
 import cl.inacap.monitoriot.datos.RegisterOutcome
 import cl.inacap.monitoriot.datos.StoredReading
 import cl.inacap.monitoriot.datos.UserRole
+import java.net.InetAddress
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -97,7 +98,13 @@ class MainActivity : Activity() {
 
     private var session: TcpSession? = null
     private var activeRole = Role.NODE
+    private var sessionPeer: InetAddress? = null
+    private var sessionCode: CharArray? = null
     private var connected = false
+    private var hasConnectedOnce = false
+    private var reconnecting = false
+    private var pausedByLifecycle = false
+    private var reconnectAttempt = 0
     private var latest: BlindState? = null
     private var pending: BlindCommand? = null
     private var lastPeer = 0L
@@ -117,8 +124,13 @@ class MainActivity : Activity() {
 
     private val verifyingTimeout = Runnable {
         if (session != null && !connected) {
-            endSession("El dispositivo no confirmó el código a tiempo.")
+            endSession("El dispositivo no confirmó el código a tiempo.", allowReconnect = true)
         }
+    }
+
+    private val reconnectRunnable = Runnable {
+        if (!reconnecting || session != null || pausedByLifecycle || isFinishing || isDestroyed) return@Runnable
+        openLink(isReconnect = true)
     }
 
     private val lockoutTicker = object : Runnable {
@@ -141,15 +153,15 @@ class MainActivity : Activity() {
             val now = SystemClock.elapsedRealtime()
             val node = activeRole == Role.NODE
             if (node && now - lastPeer > NODE_TIMEOUT_MS) {
-                endSession("Sin enlace.", alert = true)
+                endSession("Sin enlace.", alert = true, allowReconnect = true)
                 return
             }
             if (!node && now - lastReading > PANEL_TIMEOUT_MS) {
-                endSession("Sin lecturas del nodo. Comprueba la conexión.", alert = true)
+                endSession("Sin lecturas del nodo. Comprueba la conexión.", alert = true, allowReconnect = true)
                 return
             }
             if (pending != null && now > confirmationDeadline) {
-                endSession("El nodo no confirmó el comando. Sesión cerrada por seguridad.", alert = true)
+                endSession("El nodo no confirmó el comando. Sesión cerrada por seguridad.", alert = true, allowReconnect = true)
                 return
             }
             val period = if (node) READING_PERIOD_MS else HEARTBEAT_MS
@@ -179,6 +191,21 @@ class MainActivity : Activity() {
         if (remainingLockoutSeconds() > 0L) main.post(lockoutTicker)
     }
 
+    override fun onStart() {
+        super.onStart()
+        restoreSessionIfNeeded()
+        if (pausedByLifecycle) {
+            pausedByLifecycle = false
+            val canResume = sessionCode != null && (activeRole == Role.NODE || currentUser != null)
+            if (canResume) {
+                reconnectAttempt = 0
+                openLink(isReconnect = true)
+            } else {
+                clearSavedSession()
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         showNotificationPermission()
@@ -193,7 +220,9 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
-        if (session != null) endSession("Sesión cerrada al salir de la pantalla.")
+        if (session != null || reconnecting || hasConnectedOnce) {
+            pauseSessionForLifecycle()
+        }
         super.onStop()
     }
 
@@ -246,7 +275,6 @@ class MainActivity : Activity() {
         rolePicker.check(if (openPanel) panelChoice.id else nodeChoice.id)
         setup.withSpace(rolePicker, 6)
 
-        // Bloque de autenticación local (solo aplica al Panel)
         authSection = column()
         authSection.withSpace(label("Acceso al panel", 18, bold = true), 8)
         authSection.withSpace(
@@ -271,7 +299,7 @@ class MainActivity : Activity() {
         passwordField = EditText(this).apply {
             id = View.generateViewId()
             hint = "Mínimo 8 caracteres"
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             isSingleLine = true
             isSaveEnabled = false
             setTextColor(FOREGROUND)
@@ -295,7 +323,6 @@ class MainActivity : Activity() {
         authSection.withSpace(authMessage, 8)
         setup.withSpace(authSection, 6)
 
-        // Barra de sesión activa del Panel (permite ver historial tras reabrir la app o cambiar de usuario)
         accountSection = column()
         accountLabel = label("", 15, ACCENT, bold = true)
         accountSection.addView(accountLabel)
@@ -307,7 +334,6 @@ class MainActivity : Activity() {
         accountSection.withSpace(accountButtons, 8)
         setup.withSpace(accountSection, 8)
 
-        // Datos de vinculación por Wi-Fi local
         connectionSection = column()
         val codeLabel = label("Código de vinculación", 15, bold = true)
         codeField = EditText(this).apply {
@@ -354,7 +380,6 @@ class MainActivity : Activity() {
         notificationButton = button("Habilitar notificaciones", action = ::requestNotifications)
         permissionCard.withSpace(notificationButton, 6)
 
-        // Tarjeta de monitoreo y control (Nodo o Panel)
         dashboard = card().apply { visibility = View.GONE }
         page.withSpace(dashboard, 16)
         roleTitle = label("", 24, bold = true)
@@ -456,7 +481,6 @@ class MainActivity : Activity() {
         backButton = button("Desconectar") { backToSetup() }
         dashboard.withSpace(backButton, 12)
 
-        // Tarjeta de historial SQLite (Hito 6)
         historyCard = card().apply { visibility = View.GONE }
         page.withSpace(historyCard, 16)
         historyCard.addView(label("Historial de lecturas", 23, bold = true))
@@ -610,7 +634,9 @@ class MainActivity : Activity() {
     }
 
     private fun logoutUser() {
-        if (session != null) endSession("Sesión cerrada.")
+        pausedByLifecycle = false
+        if (session != null || reconnecting) endSession("Sesión cerrada.", allowReconnect = false)
+        else clearSavedSession()
         currentUser = null
         codeField.text.clear()
         passwordField.text.clear()
@@ -678,7 +704,7 @@ class MainActivity : Activity() {
 
     private fun closeHistory() {
         historyCard.visibility = View.GONE
-        if (session != null) {
+        if (session != null || reconnecting) {
             dashboard.visibility = View.VISIBLE
             renderDashboard()
         } else {
@@ -720,8 +746,49 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun persistSessionState(code: CharArray) {
+        val prefs = getSharedPreferences(SESSION_PREFS, MODE_PRIVATE)
+        val user = currentUser
+        prefs.edit()
+            .putBoolean(KEY_SESSION_ACTIVE, true)
+            .putString(KEY_SESSION_ROLE, activeRole.name)
+            .putString(KEY_SESSION_PEER, sessionPeer?.hostAddress)
+            .putString(KEY_SESSION_CODE, String(code))
+            .putString(KEY_SESSION_USER, user?.username)
+            .putString(KEY_SESSION_USER_ROLE, user?.role?.name)
+            .apply()
+    }
+
+    private fun restoreSessionIfNeeded() {
+        val prefs = getSharedPreferences(SESSION_PREFS, MODE_PRIVATE)
+        if (!prefs.getBoolean(KEY_SESSION_ACTIVE, false)) return
+        val role = runCatching { Role.valueOf(prefs.getString(KEY_SESSION_ROLE, "") ?: "") }.getOrNull() ?: return
+        val codeStr = prefs.getString(KEY_SESSION_CODE, null)
+        if (codeStr == null || codeStr.length != 6 || !codeStr.all { it in '0'..'9' }) return
+        val peer = if (role == Role.PANEL) {
+            val ip = prefs.getString(KEY_SESSION_PEER, null) ?: return
+            TcpSession.localIpv4(ip) ?: return
+        } else {
+            null
+        }
+        if (role == Role.PANEL && currentUser == null) {
+            val uname = prefs.getString(KEY_SESSION_USER, null)
+            val urole = runCatching { UserRole.valueOf(prefs.getString(KEY_SESSION_USER_ROLE, "") ?: "") }.getOrNull()
+            if (uname != null && urole != null) {
+                currentUser = AuthenticatedUser(uname, urole)
+            }
+        }
+        sessionCode?.fill('\u0000')
+        activeRole = role
+        sessionPeer = peer
+        sessionCode = codeStr.toCharArray()
+        hasConnectedOnce = true
+        panelChoice.isChecked = (role == Role.PANEL)
+        pausedByLifecycle = true
+    }
+
     private fun startSession() {
-        if (session != null) return
+        if (session != null || reconnecting) return
         val role = selectedRole()
         if (role == Role.PANEL && currentUser == null) {
             showAuthFeedback("Inicia sesión en el panel antes de conectar.", isError = true)
@@ -741,15 +808,43 @@ class MainActivity : Activity() {
         val code = CharArray(6) { entry[it] }
         entry.clear()
         getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(codeField.windowToken, 0)
+        clearSavedSession()
         activeRole = role
+        sessionPeer = peer
+        sessionCode = code
         lastSavedReadingElapsed = 0L
-        nodeAddress = if (role == Role.NODE) TcpSession.wifiIpv4() else null
-        historyCard.visibility = View.GONE
-        setup.visibility = View.GONE
-        dashboard.visibility = View.VISIBLE
-        status.text = if (role == Role.NODE) "Preparando la escucha…" else "Buscando el nodo seleccionado…"
+        persistSessionState(code)
+        openLink(isReconnect = false)
+    }
+
+    private fun openLink(isReconnect: Boolean) {
+        val code = sessionCode?.copyOf() ?: return
+        if (activeRole == Role.PANEL && (currentUser == null || sessionPeer == null)) {
+            code.fill('\u0000')
+            clearSavedSession()
+            return
+        }
+        reconnecting = false
+        main.removeCallbacks(reconnectRunnable)
+        nodeAddress = if (activeRole == Role.NODE) TcpSession.wifiIpv4() else null
+        if (historyCard.visibility != View.VISIBLE) {
+            setup.visibility = View.GONE
+            dashboard.visibility = View.VISIBLE
+        }
+        status.text = when {
+            isReconnect && reconnectAttempt > 0 && activeRole == Role.PANEL ->
+                "Reconectando con el nodo (intento $reconnectAttempt)…"
+            isReconnect && activeRole == Role.PANEL ->
+                "Reconectando con el nodo…"
+            isReconnect && activeRole == Role.NODE ->
+                "Reabriendo escucha del nodo…"
+            activeRole == Role.NODE ->
+                "Preparando la escucha…"
+            else ->
+                "Buscando el nodo seleccionado…"
+        }
         lateinit var link: TcpSession
-        link = TcpSession(role, peer, code) { event ->
+        link = TcpSession(activeRole, sessionPeer, code) { event ->
             main.post { if (session === link) handleEvent(event) }
         }
         session = link
@@ -766,16 +861,21 @@ class MainActivity : Activity() {
             }
             LinkEvent.Connected -> {
                 main.removeCallbacks(verifyingTimeout)
+                main.removeCallbacks(reconnectRunnable)
+                val wasReconnect = hasConnectedOnce
                 connected = true
+                hasConnectedOnce = true
+                reconnecting = false
+                reconnectAttempt = 0
                 lastPeer = SystemClock.elapsedRealtime()
                 lastReading = lastPeer
                 lastSent = -HEARTBEAT_MS
-                status.text = "Conectado por Wi-Fi local"
+                status.text = if (wasReconnect) "Reconectado por Wi-Fi local" else "Conectado por Wi-Fi local"
                 renderDashboard()
                 main.post(tick)
             }
             is LinkEvent.Received -> receive(event.message)
-            is LinkEvent.Failed -> endSession(event.reason, alert = connected)
+            is LinkEvent.Failed -> endSession(event.reason, alert = connected, allowReconnect = event.recoverable)
         }
     }
 
@@ -870,7 +970,44 @@ class MainActivity : Activity() {
         session?.send(Message.Command(command))
     }
 
-    private fun endSession(reason: String, alert: Boolean = false) {
+    private fun pauseSessionForLifecycle() {
+        val previous = session
+        session = null
+        connected = false
+        reconnecting = false
+        pausedByLifecycle = true
+        blind.linkLost()
+        latest = null
+        pending = null
+        statusHolds = null
+        main.removeCallbacks(tick)
+        main.removeCallbacks(verifyingTimeout)
+        main.removeCallbacks(reconnectRunnable)
+        previous?.close()
+        status.text = "Enlace pausado al salir de la pantalla. Se reconectará al volver."
+        renderDashboard()
+    }
+
+    private fun clearSavedSession() {
+        main.removeCallbacks(reconnectRunnable)
+        sessionCode?.fill('\u0000')
+        sessionCode = null
+        sessionPeer = null
+        hasConnectedOnce = false
+        reconnecting = false
+        pausedByLifecycle = false
+        reconnectAttempt = 0
+        getSharedPreferences(SESSION_PREFS, MODE_PRIVATE).edit().clear().apply()
+    }
+
+    private fun reconnectDelayMs(attempt: Int): Long = when (attempt) {
+        1 -> 2_000L
+        2 -> 3_000L
+        3 -> 5_000L
+        else -> RECONNECT_MAX_MS
+    }
+
+    private fun endSession(reason: String, alert: Boolean = false, allowReconnect: Boolean = false) {
         val previous = session
         session = null
         connected = false
@@ -880,19 +1017,39 @@ class MainActivity : Activity() {
         statusHolds = null
         main.removeCallbacks(tick)
         main.removeCallbacks(verifyingTimeout)
+        main.removeCallbacks(reconnectRunnable)
         previous?.close()
         val outcome = when {
             activeRole != Role.NODE || !alert -> reason
             blind.snapshot().sensorFault -> "$reason La persiana permanece cerrada en modo seguro."
             else -> "$reason La persiana vuelve a automático."
         }
-        status.text = outcome
+        val shouldReconnect = allowReconnect &&
+            hasConnectedOnce &&
+            sessionCode != null &&
+            !pausedByLifecycle &&
+            !isFinishing &&
+            !isDestroyed &&
+            (activeRole == Role.NODE || currentUser != null)
+        if (shouldReconnect) {
+            reconnecting = true
+            reconnectAttempt++
+            val delayMs = reconnectDelayMs(reconnectAttempt)
+            val delaySec = delayMs / 1_000L
+            status.text = "$outcome Reintentando reconexión en $delaySec s (intento $reconnectAttempt)…"
+            main.postDelayed(reconnectRunnable, delayMs)
+        } else {
+            clearSavedSession()
+            status.text = outcome
+        }
         if (alert) notifyEvent(3, "Enlace cerrado", outcome)
         renderDashboard()
     }
 
     private fun backToSetup() {
-        if (session != null) endSession("Sesión cerrada.")
+        pausedByLifecycle = false
+        if (session != null || reconnecting) endSession("Sesión cerrada.", allowReconnect = false)
+        else clearSavedSession()
         historyCard.visibility = View.GONE
         dashboard.visibility = View.GONE
         setup.visibility = View.VISIBLE
@@ -908,7 +1065,7 @@ class MainActivity : Activity() {
         panelSessionLabel.text = if (!node && user != null) "Sesión · ${user.username} (${user.role.label})" else ""
         panelSessionLabel.visibility = if (!node && user != null) View.VISIBLE else View.GONE
         addressLabel.text = nodeAddress?.let { "IPv4 de este nodo · $it" } ?: ""
-        addressLabel.visibility = if (node && session != null && nodeAddress != null) View.VISIBLE else View.GONE
+        addressLabel.visibility = if (node && (session != null || reconnecting) && nodeAddress != null) View.VISIBLE else View.GONE
         val state = if (node) blind.snapshot() else latest
         reading.text = state?.light?.let { it.toString() + " %" } ?: if (state == null) "—" else "Sin lectura"
         sensorLabel.text = when (state?.sample) {
@@ -946,7 +1103,11 @@ class MainActivity : Activity() {
             button.isEnabled = canSendManual
             button.alpha = if (canSendManual) 1f else .48f
         }
-        backButton.text = if (session == null) "Volver a conexión" else "Desconectar"
+        backButton.text = when {
+            session != null -> "Desconectar"
+            reconnecting -> "Cancelar reconexión"
+            else -> "Volver a conexión"
+        }
     }
 
     private fun canNotify(): Boolean {
@@ -1075,6 +1236,13 @@ class MainActivity : Activity() {
         private const val AUTH_PREFS = "auth_state"
         private const val KEY_FAILED_ATTEMPTS = "failed_attempts"
         private const val KEY_LOCKED_UNTIL = "locked_until_ms"
+        private const val SESSION_PREFS = "active_session"
+        private const val KEY_SESSION_ACTIVE = "active"
+        private const val KEY_SESSION_ROLE = "role"
+        private const val KEY_SESSION_PEER = "peer"
+        private const val KEY_SESSION_CODE = "code"
+        private const val KEY_SESSION_USER = "user"
+        private const val KEY_SESSION_USER_ROLE = "user_role"
         private const val MAX_LOGIN_ATTEMPTS = 5
         private const val LOCKOUT_MS = 30_000L
         private const val HISTORY_SAVE_INTERVAL_MS = 2_000L
@@ -1087,5 +1255,6 @@ class MainActivity : Activity() {
         private const val NODE_TIMEOUT_MS = 5_000L
         private const val VERIFY_TIMEOUT_MS = 18_000L
         private const val COMMAND_TIMEOUT_MS = 5_000L
+        private const val RECONNECT_MAX_MS = 8_000L
     }
 }
